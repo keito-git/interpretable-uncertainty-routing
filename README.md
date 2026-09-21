@@ -1,7 +1,8 @@
 # Interpretable Uncertainty Routing for Facial Expression Recognition
 
-Code for the paper *"Interpretable Uncertainty Routing: Separating Emotion
-Ambiguity from Distribution Shift in Facial Expression Recognition"*.
+Code for the paper *"Decomposed Uncertainty-Aware Routing Separating Emotion
+Ambiguity from Distribution Shift for Human-in-the-Loop Facial Expression
+Recognition"*.
 
 This repository is released for reproducibility. Model weights are **not**
 included; all results can be regenerated from the scripts below using the
@@ -76,8 +77,32 @@ python -m src.eval.mmd_rafdb          # feature-space MMD (RAF-DB vs corruption)
 (Module paths assume the package is importable as `src`; adjust `PYTHONPATH` or
 the `python -m` invocation to match your layout.)
 
+## Journal-version analyses (`journal_analysis/`)
 
+The journal version adds analyses that run on the saved per-image predictions
+only (no GPU needed once `data/shift_*` predictions exist):
+
+```bash
+# ablation of the learned router (with/without decomposed features),
+# budgeted deferral queue over prevalences and review budgets,
+# annotation triage simulation, single-scalar analysis
+python journal_analysis/extensions/e2_ablation.py
+python journal_analysis/extensions/e1c_defer_budget.py
+python journal_analysis/extensions/e8_triage.py
+python journal_analysis/extensions/e3_single_scalar.py
+python journal_analysis/extensions/v3_additional_checks.py
+
+# collect every number of the paper into outputs/journal/numbers.json,
+# then draw Figures 3-7
+python journal_analysis/build_numbers.py
+python journal_analysis/make_figures.py
 ```
+
+`build_numbers.py` reads the prediction files under `data/` and the JSON outputs
+of the analysis scripts placed in `outputs/journal/`, and it is the single source
+of every number reported in the paper. `audit_manuscript_numbers.py` checks the
+numbers in the LaTeX sources against it. Set `UAR_WORKDIR` if `data/` and
+`outputs/` are not under the repository root.
 
 ## License
 
